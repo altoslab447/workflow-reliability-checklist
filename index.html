@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Workflow Reliability Checklist</title>
+    <meta
+      name="description"
+      content="A practical checklist for reviewing automation workflows before launch."
+    />
+    <style>
+      :root {
+        --bg: #f6f7f2;
+        --surface: #ffffff;
+        --ink: #18211d;
+        --muted: #5d6b64;
+        --line: #d8ded4;
+        --green: #176b55;
+        --green-soft: #e4f3ec;
+        --blue: #2c5f8f;
+        --blue-soft: #e7f0f8;
+        --gold: #916400;
+        --gold-soft: #fff4d8;
+        --bad: #a33a30;
+        --shadow: 0 16px 42px rgba(24, 33, 29, 0.08);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+        line-height: 1.5;
+      }
+
+      a {
+        color: var(--blue);
+        text-underline-offset: 3px;
+      }
+
+      .shell {
+        min-height: 100vh;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+      }
+
+      header {
+        background: rgba(255, 255, 255, 0.88);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .nav {
+        width: min(1180px, calc(100% - 32px));
+        min-height: 64px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 780;
+      }
+
+      .mark {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--green);
+        background: var(--green-soft);
+        color: var(--green);
+        font-size: 12px;
+      }
+
+      nav {
+        display: flex;
+        gap: 16px;
+        font-size: 14px;
+      }
+
+      main {
+        width: min(1180px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 36px 0 52px;
+      }
+
+      .intro {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 330px;
+        gap: 28px;
+        align-items: end;
+        margin-bottom: 24px;
+      }
+
+      h1 {
+        margin: 0;
+        max-width: 820px;
+        font-size: clamp(34px, 6vw, 64px);
+        line-height: 1;
+        letter-spacing: 0;
+      }
+
+      .lead {
+        margin: 16px 0 0;
+        max-width: 720px;
+        color: var(--muted);
+        font-size: 18px;
+      }
+
+      .status-card,
+      .panel,
+      .item {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        box-shadow: var(--shadow);
+      }
+
+      .status-card {
+        padding: 18px;
+      }
+
+      .status-label {
+        margin: 0 0 6px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 720;
+      }
+
+      .status-value {
+        margin: 0;
+        font-size: 30px;
+        font-weight: 820;
+      }
+
+      .status-note {
+        margin: 8px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(320px, 0.42fr);
+        gap: 22px;
+        align-items: start;
+      }
+
+      .panel {
+        padding: 22px;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin: 0 0 14px;
+      }
+
+      h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        min-height: 26px;
+        padding: 4px 8px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 760;
+        color: var(--blue);
+        background: var(--blue-soft);
+      }
+
+      .checklist {
+        display: grid;
+        gap: 12px;
+      }
+
+      .item {
+        display: grid;
+        grid-template-columns: 24px minmax(0, 1fr) auto;
+        gap: 12px;
+        align-items: start;
+        padding: 14px;
+        box-shadow: none;
+      }
+
+      input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        margin: 2px 0 0;
+        accent-color: var(--green);
+      }
+
+      .item-title {
+        margin: 0;
+        font-weight: 760;
+      }
+
+      .item-copy {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .tag {
+        min-width: 78px;
+        text-align: center;
+        padding: 4px 8px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 760;
+      }
+
+      .required {
+        background: var(--gold-soft);
+        color: var(--gold);
+      }
+
+      .recommended {
+        background: var(--green-soft);
+        color: var(--green);
+      }
+
+      .summary {
+        position: sticky;
+        top: 18px;
+        display: grid;
+        gap: 14px;
+      }
+
+      .score {
+        font-size: 48px;
+        line-height: 1;
+        margin: 4px 0 0;
+        font-weight: 840;
+      }
+
+      .meter {
+        height: 10px;
+        border-radius: 999px;
+        background: #ecf0ea;
+        overflow: hidden;
+      }
+
+      .meter-fill {
+        width: 0%;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--green);
+        transition: width 160ms ease;
+      }
+
+      .result {
+        margin: 0;
+        padding: 12px;
+        border-radius: 8px;
+        background: var(--gold-soft);
+        color: var(--gold);
+        font-weight: 720;
+      }
+
+      .result.ready {
+        color: var(--green);
+        background: var(--green-soft);
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      button,
+      .button-link {
+        min-height: 44px;
+        border-radius: 7px;
+        border: 1px solid var(--line);
+        padding: 10px 14px;
+        font: inherit;
+        font-weight: 760;
+        cursor: pointer;
+        color: var(--ink);
+        background: #f4f6f1;
+        text-decoration: none;
+      }
+
+      button.primary {
+        border-color: var(--green);
+        background: var(--green);
+        color: white;
+      }
+
+      button:hover,
+      .button-link:hover {
+        filter: brightness(0.97);
+      }
+
+      button:focus,
+      a:focus,
+      input:focus {
+        outline: 3px solid rgba(44, 95, 143, 0.22);
+        outline-offset: 2px;
+      }
+
+      .missing {
+        margin: 0;
+        padding-left: 18px;
+        color: var(--muted);
+      }
+
+      .missing li {
+        margin: 6px 0;
+      }
+
+      footer {
+        border-top: 1px solid var(--line);
+        background: #fff;
+      }
+
+      .foot {
+        width: min(1180px, calc(100% - 32px));
+        margin: 0 auto;
+        min-height: 58px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      @media (max-width: 860px) {
+        .intro,
+        .workspace {
+          grid-template-columns: 1fr;
+        }
+
+        .summary {
+          position: static;
+        }
+
+        nav {
+          display: none;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .item {
+          grid-template-columns: 24px minmax(0, 1fr);
+        }
+
+        .tag {
+          grid-column: 2;
+          width: fit-content;
+        }
+
+        .foot {
+          flex-direction: column;
+          align-items: flex-start;
+          padding: 14px 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <div class="nav">
+          <div class="brand">
+            <span class="mark" aria-hidden="true">WR</span>
+            <span>Workflow Reliability</span>
+          </div>
+          <nav aria-label="Site navigation">
+            <a href="about.html">About</a>
+            <a href="privacy.html">Privacy</a>
+            <a href="contact.html">Contact</a>
+          </nav>
+        </div>
+      </header>
+
+      <main>
+        <section class="intro" aria-labelledby="page-title">
+          <div>
+            <h1 id="page-title">Check whether a workflow is ready to launch.</h1>
+            <p class="lead">
+              Review the operational basics before turning a repeated process
+              into an automation, integration, or client-facing workflow.
+            </p>
+          </div>
+          <aside class="status-card" aria-label="Checklist status">
+            <p class="status-label">Checklist focus</p>
+            <p class="status-value">Reliability first</p>
+            <p class="status-note">
+              Built for triggers, validation, retries, logs, approvals, and
+              rollback paths.
+            </p>
+          </aside>
+        </section>
+
+        <section class="workspace">
+          <form class="panel" id="checklistForm">
+            <div class="section-head">
+              <h2>Launch checks</h2>
+              <span class="badge" id="checkedCount">0 of 12 complete</span>
+            </div>
+            <div class="checklist" id="checklist">
+              <label class="item">
+                <input type="checkbox" data-required="true" />
+                <span>
+                  <span class="item-title">Trigger is specific</span>
+                  <span class="item-copy">The workflow starts from a named event, schedule, webhook, or manual action.</span>
+                </span>
+                <span class="tag required">Required</span>
+              </label>
+              <label class="item">
+                <input type="checkbox" data-required="true" />
+                <span>
+                  <span class="item-title">Inputs are validated</span>
+                  <span class="item-copy">Bad, missing, duplicate, and unexpected values have a handling path.</span>
+                </span>
+                <span class="tag required">Required</span>
+              </label>
+              <label class="item">
+                <input type="checkbox" data-required="true" />
+                <span>
+                  <span class="item-title">Sensitive data is limited</span>
+                  <span class="item-copy">Credentials, private records, and customer data are not copied unnecessarily.</span>
+                </span>
+                <span class="tag required">Required</span>
+              </label>
+              <label class="item">
+                <input type="checkbox" data-required="true" />
+                <span>
+                  <span class="item-title">Manual approval is clear</span>
+                  <span class="item-copy">High-risk actions have an owner, decision point, and approval record.</span>
+                </span>
+                <span class="tag required">Required</span>
+              </label>
+              <label class="item">
+                <input type="checkbox" data-required="true" />
+                <span>
+                  <span class="item-title">Retries are bounded</span>
+                  <span class="item-copy">Failures retry a limited number of times and avoid duplicate side effects.</span>
+                </span>
+                <span class="tag required">Required</span>
+              </label>
+              <label class="item">
+                <input type="checkbox" data-required="true" />
+                <span>
+                  <span class="item-title">Logs are useful</span>
+                  <span class="item-copy">Each run records status, source record, action taken, and error reason.</span>
+                </span>
+                <span class="tag required">Required</span>
+              </label>
+              <label class="item">
+                <input type="checkbox" data-required="true" />
+                <span>
+                  <span class="item-title">Rollback is possible</span>
+                  <span class="item-copy">There is a documented way to pause, undo, or safely replay the workflow.</span>
+                </span>
+                <span class="tag required">Required</span>
+              </label>
+              <label class="item">
+                <input type="checkbox" />
+                <span>
+                  <span class="item-title">Idempotency is considered</span>
+                  <span class="item-copy">Running the same input twice will not create accidental duplicates.</span>
+                </span>
+                <span class="tag recommended">Recommended</span>
+              </label>
+              <label class="item">
+                <input type="checkbox" />
+                <span>
+                  <span class="item-title">Owner and SLA are named</span>
+                  <span class="item-copy">Someone owns alerts, reviews exceptions, and knows when a response is late.</span>
+                </span>
+                <span class="tag recommended">Recommended</span>
+              </label>
+              <label class="item">
+                <input type="checkbox" />
+                <span>
+                  <span class="item-title">Test cases cover real examples</span>
+                  <span class="item-copy">Happy path, missing data, duplicate data, external failure, and manual review are tested.</span>
+                </span>
+                <span class="tag recommended">Recommended</span>
+              </label>
+              <label class="item">
+                <input type="checkbox" />
+                <span>
+                  <span class="item-title">Notification noise is controlled</span>
+                  <span class="item-copy">Alerts go to the right place and do not train the team to ignore them.</span>
+                </span>
+                <span class="tag recommended">Recommended</span>
+              </label>
+              <label class="item">
+                <input type="checkbox" />
+                <span>
+                  <span class="item-title">Handoff notes are current</span>
+                  <span class="item-copy">Setup, dependencies, failure modes, and routine maintenance are documented.</span>
+                </span>
+                <span class="tag recommended">Recommended</span>
+              </label>
+            </div>
+          </form>
+
+          <aside class="summary" aria-live="polite">
+            <div class="panel">
+              <p class="status-label">Readiness score</p>
+              <div class="score" id="score">0%</div>
+              <div class="meter" aria-hidden="true">
+                <div class="meter-fill" id="meterFill"></div>
+              </div>
+              <p class="result" id="result">Needs reliability work before launch.</p>
+            </div>
+            <div class="panel">
+              <div class="section-head">
+                <h2>Missing required checks</h2>
+              </div>
+              <ul class="missing" id="missingList"></ul>
+            </div>
+            <div class="panel">
+              <div class="actions">
+                <button class="primary" type="button" id="copySummary">Copy summary</button>
+                <button type="button" id="resetChecks">Reset</button>
+                <a class="button-link" href="contact.html">Request review</a>
+              </div>
+            </div>
+          </aside>
+        </section>
+      </main>
+
+      <footer>
+        <div class="foot">
+          <span>Workflow Reliability Checklist</span>
+          <span>Runs locally in your browser. No data stored.</span>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      const checks = Array.from(document.querySelectorAll('input[type="checkbox"]'));
+      const score = document.getElementById("score");
+      const meterFill = document.getElementById("meterFill");
+      const result = document.getElementById("result");
+      const checkedCount = document.getElementById("checkedCount");
+      const missingList = document.getElementById("missingList");
+      const copySummary = document.getElementById("copySummary");
+      const resetChecks = document.getElementById("resetChecks");
+
+      function titleFor(input) {
+        return input.closest(".item").querySelector(".item-title").textContent;
+      }
+
+      function update() {
+        const total = checks.length;
+        const complete = checks.filter((input) => input.checked).length;
+        const required = checks.filter((input) => input.dataset.required === "true");
+        const missingRequired = required.filter((input) => !input.checked);
+        const percent = Math.round((complete / total) * 100);
+
+        score.textContent = `${percent}%`;
+        meterFill.style.width = `${percent}%`;
+        checkedCount.textContent = `${complete} of ${total} complete`;
+
+        missingList.innerHTML = "";
+        missingRequired.forEach((input) => {
+          const item = document.createElement("li");
+          item.textContent = titleFor(input);
+          missingList.appendChild(item);
+        });
+
+        const ready = missingRequired.length === 0 && percent >= 75;
+        result.classList.toggle("ready", ready);
+        result.textContent = ready
+          ? "Ready for a controlled pilot with monitoring."
+          : "Needs reliability work before launch.";
+
+        if (missingRequired.length === 0) {
+          const item = document.createElement("li");
+          item.textContent = "No required checks missing.";
+          missingList.appendChild(item);
+        }
+      }
+
+      async function copyCurrentSummary() {
+        const missing = checks
+          .filter((input) => input.dataset.required === "true" && !input.checked)
+          .map(titleFor);
+        const lines = [
+          "Workflow Reliability Checklist",
+          `Readiness score: ${score.textContent}`,
+          `Completed checks: ${checkedCount.textContent}`,
+          `Required gaps: ${missing.length ? missing.join(", ") : "None"}`
+        ];
+        await navigator.clipboard.writeText(lines.join("\n"));
+        copySummary.textContent = "Copied";
+        window.setTimeout(() => {
+          copySummary.textContent = "Copy summary";
+        }, 1300);
+      }
+
+      checks.forEach((input) => input.addEventListener("change", update));
+      copySummary.addEventListener("click", copyCurrentSummary);
+      resetChecks.addEventListener("click", () => {
+        checks.forEach((input) => {
+          input.checked = false;
+        });
+        update();
+      });
+
+      update();
+    </script>
+  </body>
+</html>

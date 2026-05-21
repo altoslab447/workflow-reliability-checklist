@@ -1,0 +1,45 @@
+name: Workflow review request
+description: Request a reliability review for an automation or operations workflow.
+title: "[Workflow Review] "
+labels:
+  - workflow-review
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share only non-sensitive workflow details. Do not include passwords, API keys, private keys, customer records, or regulated personal data.
+  - type: input
+    id: workflow
+    attributes:
+      label: Workflow
+      placeholder: Example: route approved form submissions into CRM and Slack.
+    validations:
+      required: true
+  - type: textarea
+    id: current_tools
+    attributes:
+      label: Current tools
+      placeholder: Example: Webflow, Airtable, HubSpot, Gmail, Slack
+    validations:
+      required: true
+  - type: textarea
+    id: risk_points
+    attributes:
+      label: Risk points
+      placeholder: Example: duplicate CRM records, missed approvals, failed webhooks.
+    validations:
+      required: true
+  - type: textarea
+    id: review_needs
+    attributes:
+      label: Review and approval needs
+      placeholder: Example: pricing or customer-facing messages need manual approval.
+    validations:
+      required: true
+  - type: input
+    id: timeline
+    attributes:
+      label: Target timeline
+      placeholder: Example: pilot this week, production next month
+    validations:
+      required: false
